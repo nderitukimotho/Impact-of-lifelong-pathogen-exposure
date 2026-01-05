@@ -12,12 +12,11 @@ knitr::opts_chunk$set(
   fig.width = 8,
   message = FALSE,  # suppress messages
   warning = FALSE,  # suppress warnings
-  fig.show = "hide",  # suppress plot/image output
-  results = "hide",  # suppress table/text output
+  fig.show = "show",  # suppress plot/image output
+  results = "show",  # suppress table/text output
   cache = TRUE
 )
 ```
-
 
 #Load packages
 ```{r, message=FALSE, warning=FALSE}
@@ -122,7 +121,6 @@ library(GPArotation)
 PFNR_CBC <- read.csv(file = "PFNR_metadata.csv", row.names = 1)
 ```
 
-
 ```{r}
 PFNR_CBC_data <-PFNR_CBC  %>% dplyr::select(Age,Sex,WBC,
                                       LYMPHOCYTES,site,
@@ -178,8 +176,6 @@ PFNR_Table_Baseline <- PFNR_CBC_data %>%
 
 PFNR_Table_Baseline
 ```
-
-
 ```{r}
 #Save Table as a word document 
 PFNR_Table_Baseline %>% 
@@ -319,16 +315,10 @@ stat.test
 ```
 
 ```{r, message=FALSE, warning=FALSE}
-jpeg(filename = "PRNR_schizont_IgG_Locations.jpeg",
-      units = "in",width = 8,height = 8,res = 300)
-
 # Load required libraries
 library(ggplot2)
 library(ggpubr)
 library(scales)
-
-# Export as PDF — Vector format, double-column width (7.09 inches)
-#pdf(file = "PRNR_schizont_IgG_Locations.pdf", width = 7.09, height = 7)  # Adjust height as needed
 
 # Generate plot
 I +
@@ -371,9 +361,6 @@ axis.line = element_line(color = "grey50", size = 1),
 
 
 ```{r}
-# jpeg(filename = "PRNR_schizont_expo.jpeg",
-#       units = "in",width = 6,height = 7,res = 300)
-
 #Combine the two malaria-exposure groups
 
 N <- ggplot(ELISA,aes(x=malaria_exposure,y=Schizont_IgG))+geom_boxplot(aes(fill=malaria_exposure))+
@@ -448,9 +435,6 @@ library(ggplot2)
 library(ggpubr)
 library(scales)
 
-# Optional: export to PDF
- pdf("PRNR_schizont_IgG_ExposureLevel.pdf", width = 7.09, height = 7)
-
 # Generate plot
 N +
   stat_pvalue_manual(
@@ -516,18 +500,18 @@ estimate <- 4.62264
 fold_change <- 2^estimate
 # Print result
 fold_change
-
-#Save Coefficients to CSV
-
-# write.csv(coef(summary(model1)), 
-#            file = "/Users/jkimotho/Library/CloudStorage/OneDrive-KemriWellcomeTrust/PhD/R work/R scripts/PhD_work/Schizont_IgG_lm_results.csv")
 ```
 
-#Other antigen exposures_ABCAM kits
+
+
+
+
+
+
+
+# Other antigen exposures_ABCAM kits
 
 ```{r}
-#jpeg("AntigenExposure.jpeg",width = 12, height = 10, units = "in", res = 300)
-
 # ---- load data ----
 Antigen_exposure <- read.csv(
   here::here("Antigen_exposure_IgG.csv"),
@@ -540,9 +524,6 @@ Antigen_exposure <- Antigen_exposure[, -c(2, 3, 5)]
 # ---- exclude sites ----
 Antigen_exposure <- Antigen_exposure %>%
 filter(!site %in% c("S.Africa", "Rwanda", "US"))
-
-# Antigen_exposure <- Antigen_exposure %>%
-#   filter(!site %in% c("Junju", "Ngerenya", "Ahero", "Nairobi"))
 
 # =========================
 # CUSTOM PATHOGEN LABELS + ORDER
@@ -662,8 +643,6 @@ Antigen_long <- Antigen_long %>%
 ```
 
 ```{r}
-#jpeg("antigen_exposure_boxplots.jpeg",width = 12, height = 10, units = "in", res = 300)
-
 # 4) Plot with facet-specific gradient (legend optional)
 library(ggplot2)
 
@@ -705,10 +684,8 @@ p <- ggplot(Antigen_long, aes(x = site, y = IgG_plot)) +
 p
 ```
 
-#Heatmap of exposure gradient across sites
+#Heatmap of exposure gradient across sites using Nairobi as reference
 ```{r}
-#jpeg("heatmap_abcam.jpeg",width = 9, height = 9, units = "in", res = 600)
-
 # ======================================
 # Heatmap with significance vs. reference site
 # ======================================
@@ -843,11 +820,9 @@ pheatmap(
   fontfamily = "Helvetica"
 )
 ```
-
+#Generate PCA with loadings showing region exposures
 
 ```{r}
-#jpeg("PCA_abcam.jpeg",width = 8, height = 8, units = "in", res = 600)
-
 # ======================================
 # PCA: variation among sites based on pathogen medians
 # ======================================
@@ -964,7 +939,7 @@ names(files)<-names_files
 #files
 ```
 
-
+#Run tximport
 ```{r}
 Salmon_raw_counts <- tximport(files,
                                   type = "salmon",
@@ -978,18 +953,15 @@ Salmon_raw_counts <- tximport(files,
 #save(Salmon_raw_counts, file = "Salmon_PBMCs_PFNR.Rdata")
 ```
 
-
+#View counts data
 ```{r}
 # Extract raw counts from Salmon_raw_counts and convert to a data frame
 Salmon_raw_counts <- as.data.frame(Salmon_raw_counts$counts)
 
-# View the first few rows (optional)
-#head(Salmon_raw_counts)
-
-#write.csv(Salmon_raw_counts, file = "Salmon_raw_counts.csv")
+write.csv(Salmon_raw_counts, file = "Salmon_raw_counts.csv")
 ```
 
-## Differential Gene Expression using edgeR
+# Differential Gene Expression using edgeR
 ```{r}
 # Load saved data
 load("/Users/jkimotho/Library/CloudStorage/OneDrive-KemriWellcomeTrust/PhD/R work/R scripts/PhD_work/PBMCs/PBMCs_salmon_PFNR_R_datasets/Salmon_PBMCs_PFNR.Rdata")
@@ -1045,7 +1017,6 @@ keep <- filterByExpr(y, design, min.count = 5, min.total.count = 15,
 
 y <- y[keep,]
 
-
 # Check dimensions of the filtered counts
 dim(y$counts)
 
@@ -1080,11 +1051,8 @@ head(res_sig)
 table(res_sig$logFC > 0)
 ```
 
-
+#Plot Biological Coefficient of Variation (BCV)
 ```{r}
-# jpeg(filename = "BCV.jpeg",
-#        units = "in",width = 10,height = 10,res = 300)
-
 # Plot Biological Coefficient of Variation (BCV)
 
 #Gives an idea of the biological variability in the dataset after estimating dispersions, providing insight #into the dataset’s structure.
@@ -1098,7 +1066,7 @@ plotBCV(egr_obj,
 ```
 
 
-#Extract batch corrected cpm
+# Extract batch corrected cpm
 ```{r}
 # Compute CPM without batch correction using a limma function
 cpm_PBMCs_PFNR <- edgeR::cpm(egr_obj)
@@ -1249,7 +1217,7 @@ p2 <- ggplot(pca_df_after,
   theme(legend.position = "right")
 ```
 
-
+# Plot MA plot
 ```{r}
 # Set up vector graphics export
 pdf("MA_plot.pdf", width = 8, height = 5.5)  # Double-column width
@@ -1287,7 +1255,7 @@ ma_plot <- ggplot(res_edgr, aes(x = avg_log2_cpm, y = logFC)) +
 print(ma_plot)
 ```
 
-#Generate a volcano plot
+#Generate dummy volcano plot of DEGs
 ```{r}
 # Load necessary library
 library(ggplot2)
@@ -1307,15 +1275,9 @@ volcano_plot <- ggplot(res_edgr, aes(x = logFC, y = neg_log10_FDR)) +
        y = "-Log10 FDR") +
   theme_minimal() +
   geom_hline(yintercept = -log10(0.05), linetype = "dashed", color = "blue")  # Significance threshold line
-
-# Display the plot
-print(volcano_plot)
-
-# Optionally save the plot
-# ggsave("volcano_plot.png", plot = volcano_plot, width = 8, height = 6)
 ```
 
-#Use Biomart
+#Use Biomart to annotate genes
 ```{r}
 library(biomaRt)
 
@@ -1367,8 +1329,6 @@ filtered_res_edgr_unique <- filtered_res_edgr[!duplicated(filtered_res_edgr$Ense
 
 # Check again for duplicates
 sum(duplicated(filtered_res_edgr_unique$Ensembl_ids))  # Should be 0
-
-#write.csv(filtered_res_edgr_unique, file = "14576_salmon_genes_PFNR_biomart.csv")
 ```
 
 ```{r}
@@ -1394,8 +1354,6 @@ deg_all <- salmon_genes %>%
 # Print number of DEGs
 cat("Number of all DEGs (FDR ≤ 0.05):", nrow(deg_all), "\n")
 
-# Export the full DEG list
-#write.csv(deg_all, "salmon_ressig_PBMCs_PFNR_658.csv", row.names = FALSE)
 ```
 
 #Save upregulated and Downregulated genes separately
@@ -1413,15 +1371,11 @@ downregulated <- salmon_genes %>%
 # Print number of each category
 cat("Number of upregulated genes:", nrow(upregulated), "\n")
 cat("Number of downregulated genes:", nrow(downregulated), "\n")
-
-# Write to CSV
-#write.csv(upregulated, "upregulated_genes.csv", row.names = FALSE)
-#write.csv(downregulated, "downregulated_genes.csv", row.names = FALSE)
 ```
 
 
 ```{r}
-pdf("volc_plot.pdf", width = 12, height = 12)  # double-column, vector format
+#pdf("volc_plot.pdf", width = 12, height = 12)  # double-column, vector format
 
 salmon_genes <- read.csv("14576_salmon_genes_PFNR_biomart.csv")
 
@@ -1509,9 +1463,6 @@ common_rows <- intersect(rownames(PFNR_Data_salmon), rownames(salmon_ressig_PBMC
 
 # Subset PFNR_Data_salmon to retain only matching rows
 PFNR_Data_salmon_filtered <- PFNR_Data_salmon[common_rows, , drop = FALSE]
-
-# View the filtered dataset
-#View(PFNR_Data_salmon_filtered)
 ```
 
 
@@ -1526,21 +1477,10 @@ PFNR_metadata$batch_effect_PBMCs <- as.factor(PFNR_metadata$batch_effect_PBMCs)
 PFNR_metadata$malaria_exposure <- as.factor(PFNR_metadata$malaria_exposure) 
 
 pca_salmon <- prcomp(PFNR_Data_salmon, center = TRUE, scale. = TRUE)
-
-summary(pca_salmon)
-
-#Custom colors for Exposure levels
-#custom_colors <- c("High_exposure" = "red", "Low_exposure" = "blue")
 ```
 
 
 ```{r}
-#jpeg(filename = "PCA_plot.jpeg", units = "in",width = 12,height = 10,res = 300)
-
-#pdf("Run PCA of DEG.pdf", width = 7.09, height = 8)  # double-column, vector format
-
-library(factoextra)
-
 # Ensure malaria exposure is a factor with clear levels
 exposure_factor <- as.factor(PFNR_metadata$malaria_exposure)
 
@@ -1574,7 +1514,7 @@ fviz_pca_ind(
 
 ```
 
-## Generate heatmap of differentially expressed genes
+# Generate heatmap of differentially expressed genes
 
 ```{r}
 sampleData <- read.csv(file= "PFNR_metadata.csv", row.names = 1)
@@ -1617,10 +1557,7 @@ all(rownames(cpm_countData) == rownames(res_sig_genes))
 ```
 
 
-```{r}
-
-# Set up vector export
-pdf("heatmap_expression_signature.pdf", width = 10, height = 12)  # Double-column figure
+```{r, warning=FALSE, message=FALSE}
 
 library(circlize)
 library(ComplexHeatmap)  # Ensure ComplexHeatmap is loaded for creating the heatmap
@@ -1693,11 +1630,30 @@ Heatmap(t(scale(t(cpm_countData[rownames(res_sig_genes), ]))),  # Scale CPM data
 
 #Site specific comparisons
 ```{r}
+# Load saved data
 load("/Users/jkimotho/Library/CloudStorage/OneDrive-KemriWellcomeTrust/PhD/R work/R scripts/PhD_work/PBMCs/PBMCs_salmon_PFNR_R_datasets/Salmon_PBMCs_PFNR.Rdata")
-
 
 normMat <- Salmon_raw_counts$length
 cts <- Salmon_raw_counts$counts
+
+# Normalize the length matrix to avoid altering count magnitudes
+normMat <- normMat / exp(rowMeans(log(normMat)))
+normCts <- cts / normMat  # Normalize counts by length
+
+# Ensure the number of columns match
+if (ncol(normMat) != ncol(cts)) {
+  stop("Mismatch between columns of normMat and cts.")
+}
+
+# Compute effective library sizes using TMM method to account for sample composition biases
+library(edgeR)
+eff.lib <- calcNormFactors(normCts, method = "TMM") * colSums(normCts)
+
+# Apply effective library sizes to the length factors and calculate offsets for log-link GLM
+normMat <- sweep(normMat, 2, eff.lib, "*")
+normMat <- log(normMat)
+
+
 sampleData <- read.csv(file = "PFNR_metadata.csv", row.names = 1)
 
 # --- prerequisites (you already loaded data/offsets above) ---
@@ -1735,13 +1691,12 @@ colnames(design_site) <- gsub("^site", "", colnames(design_site))  # Nairobi, Ng
 keep <- filterByExpr(y, design_site, min.count = 5, min.total.count = 15, large.n = 10, min.prop = 0.7)
 y <- y[keep, , keep.lib.sizes = FALSE]
 
-# Optional: check library sizes (just to eyeball extremes)
-# summary(colSums(y$counts))
+dim(y$counts)
 
 # Robust dispersion estimation (helps if a few samples are outliers)
-y <- estimateDisp(y, design = design_site, trend.method = "loess", robust = TRUE)
+y <- estimateDisp(y, design = design_site, trend.method = "loess", robust=TRUE)
 
-# Fit model
+ ### Fit model
 # Option 1 (QL framework – recommended):
 fit_site <- glmQLFit(y, design = design_site, robust = TRUE)
 
@@ -1750,6 +1705,7 @@ fit_site <- glmQLFit(y, design = design_site, robust = TRUE)
 
 ```
 
+#Pairwise group contrasts
 ```{r}
 # ------------------------
 # 2) Pairwise contrasts
@@ -1800,20 +1756,10 @@ pairwise_res <- purrr::map2(
   .y = colnames(cntr),
   .f = ~ run_contrast(fit_site, .x, .y, use_ql = use_ql)
 ) %>% dplyr::bind_rows()
-
-# (Optional) Save per-contrast CSVs
-# dir.create("DE_site_first", showWarnings = FALSE)
-# pairwise_res %>%
-#   dplyr::group_by(contrast) %>%
-#   dplyr::group_walk(~ readr::write_csv(.x, file = file.path("DE_site_first", paste0(.y$contrast, ".csv"))))
 ```
 
+#Gene symbol annotation
 ```{r}
-# --- Gene symbol annotation: Ensembl -> SYMBOL (HGNC) + ENTREZ ----------------
-# If needed:
-# install.packages("BiocManager")
-# BiocManager::install(c("AnnotationDbi","org.Hs.eg.db"))
-
 library(AnnotationDbi)
 library(org.Hs.eg.db)
 library(dplyr)
@@ -1854,7 +1800,7 @@ pairwise_res <- pairwise_res %>%
   mutate(gene_label = dplyr::coalesce(SYMBOL, gene_id))
 ```
 
-
+#Volcano plots (one per contrast)
 ```{r}
 # ------------------------
 # 3) Volcano plots (one per contrast)
@@ -1887,7 +1833,7 @@ volcano_plot <- function(df_contrast, lfc_cut = 0, fdr_cut = 0.05, top_n = 10) {
 
 ```
 
-
+#Volcano plots for all contrasts
 ```{r}
 # --- Volcano plots for all contrasts -----------------------------------------
 
@@ -1902,27 +1848,9 @@ for (nm in names(volcano_list)) {
   message("Printing volcano for contrast: ", nm)
   print(volcano_list[[nm]])
 }
-
-# 4) (Optional) Combine into a 2x2 or 3x2 layout for easier visual comparison
-# library(gridExtra)
-# gridExtra::marrangeGrob(grobs = unname(volcano_list), nrow = 2, ncol = 3)
-
-# 5) (Optional) Save all volcano plots to PDF files
-# dir.create("Volcano_Plots_by_Contrast", showWarnings = FALSE)
-# purrr::iwalk(volcano_list, ~ {
-#   ggsave(
-#     filename = file.path("Volcano_Plots_by_Contrast", paste0(.y, ".pdf")),
-#     plot = .x,
-#     width = 6, height = 5, units = "in"
-#   )
-# })
-
 ```
 
 ```{r}
-# Set up vector export
-pdf("Across-sites_DGE.pdf", width = 12, height = 8)  # Double-column figure
-
 # --- DE gene counts per contrast (Up / Down / NS) ----------------------------
 library(dplyr)
 library(tidyr)
@@ -1987,10 +1915,6 @@ print(p_counts)
 
 
 ```{r}
-
-# Set up vector export
-pdf("PCA_4 site comparisons.pdf", width = 11, height = 7)  # Double-column figure
-# ------------------------
 # 4) Site-colored PCA (filled ellipses)
 # ------------------------
 
@@ -2061,33 +1985,6 @@ p_fviz_site <- fviz_pca_ind(
   )
 
 print(p_fviz_site)
-
-# 8) (Optional) PCA plot by EXPOSURE (High/Low)
-# p_fviz_exp <- fviz_pca_ind(
-#   pca,
-#   geom         = "point",
-#   habillage    = pca_df$malaria_exposure,
-#   addEllipses  = TRUE,
-#   ellipse.type = "t",
-#   pointshape   = 21,
-#   pointsize    = 2,
-#   alpha.ind    = 0.9,
-#   repel        = TRUE,
-#   title        = "PCA of PBMC transcriptomes by malaria exposure (batch regressed out)"
-# ) + theme_minimal(base_family = "Helvetica")
-# 
-#  print(p_fviz_exp)  # uncomment to view
-
-# 9) Scree plot
-# p_scree <- fviz_eig(
-#   pca,
-#   addlabels = TRUE,
-#   barfill   = "grey70",
-#   barcolor  = "grey30"
-# ) + labs(title = "PCA scree plot (variance explained)") +
-#     theme_minimal(base_family = "Helvetica")
-
-#print(p_scree)
 ```
 
 
@@ -2196,8 +2093,6 @@ cell_proportion <- egma@result_cell_proportion
 
 # Convert to percentages
 cell_proportions_percentage <- cell_proportion * 100
-
- #write.csv(cell_proportions_percentage, file = "enigma_cellProportion_CBS_salmon_14576_ENIGMA.csv")
 ```
 
 
@@ -2217,7 +2112,7 @@ library(ComplexHeatmap)
 library(grid)  # Required for gpar()
 
 # Vector export: Nature-compliant
-pdf("cell_type_heatmap_by_exposure.pdf", width = 13, height = 10)  # double-column format
+#pdf("cell_type_heatmap_by_exposure.pdf", width = 13, height = 10)  # double-column format
 
 # Define colors for malaria exposure groups
 exposure_colors <- ifelse(sampleData$malaria_exposure == "High", "darkred", "darkcyan")
@@ -2260,12 +2155,6 @@ draw(
 ## 2. Stacked barplot
 
 ```{r}
-# jpeg(filename = "stackedbarplot_Median.jpeg",
-#      units = "in", width = 7, height = 10, res = 600)
-
-# Export to vector format PDF
-#pdf("barplot_cell_proportions_by_exposure.pdf", width = 7.09, height = 10)
-
 library(dplyr)
 library(ggplot2)
 library(RColorBrewer)
@@ -2281,7 +2170,7 @@ column_sums <- colSums(cell_proportions_percentage[,-c(1, 2)])
 columns_to_keep <- names(column_sums[column_sums >= 70])
 
 filtered_data <- cell_proportions_percentage %>%
-  select(Sample_ID, malaria_exposure, all_of(columns_to_keep))
+  dplyr::select(Sample_ID, malaria_exposure, all_of(columns_to_keep))
 
 # Reshape to long format
 cell_proportions_long <- melt(filtered_data, id.vars = c("Sample_ID", "malaria_exposure"))
@@ -2330,12 +2219,6 @@ ggplot(cell_proportions_long, aes(x = malaria_exposure, y = value, fill = variab
   
   ## 2. Stacked barplot dispalying all individuals
 ```{r}
-# jpeg(filename = "stackedbarplot.jpeg",
-#      units = "in", width = 14, height = 10, res = 600)
-
-# Export to PDF using Helvetica
-pdf("stacked_barplot_cell_proportions_by_sample.pdf", width = 14, height = 10, family = "Helvetica")
-
 # Load required libraries
 library(ggplot2)
 library(dplyr)
@@ -2351,7 +2234,7 @@ column_sums <- colSums(cell_proportions_percentage[,-c(1, 2)])
 columns_to_keep <- names(column_sums[column_sums >= 70])
 
 filtered_data <- cell_proportions_percentage %>%
-  select(Sample_ID, malaria_exposure, all_of(columns_to_keep))
+  dplyr::select(Sample_ID, malaria_exposure, all_of(columns_to_keep))
 
 # Reshape to long format
 cell_proportions_long <- melt(filtered_data, id.vars = c("Sample_ID", "malaria_exposure"))
@@ -2498,12 +2381,6 @@ p
 
 #BH adjustment
 ```{r}
-# jpeg(filename = "boxplots.jpeg",
-#      units = "in", width = 12, height = 11, res = 600)
-
-# Export to PDF
-pdf("boxplot_facet_cell_proportions_by_exposure.pdf", width = 14, height = 11, family = "Helvetica")
-
 choose_test <- function(x) {
   # Remove NAs
   x <- na.omit(x)
@@ -2577,152 +2454,9 @@ p
 ```
 
 
-# Compare proportion of monocyte/lyphocyte ratios in CBC vs. in deconvolution outcomes
-
-
-```{r patchwork_plot, fig.width=12, fig.height=10, echo=FALSE, results='hide', message=FALSE, warning=FALSE}
-library(patchwork)
-
-
-# jpeg(filename = "CBC_Decon.jpeg",
-#      units = "in", width = 14, height = 12, res = 600)
-
-library(dplyr)
-library(ggplot2)
-library(ggpubr)
-
-# Step 1: Load the data
-deconv_data <- read.csv("enigma_cellProportion_CBS_salmon_14576_ENIGMA.csv", row.names = 1)
-cbc_data <- read.csv("PFNR_metadata.csv", row.names = 1)
-
-# Step 2: Drop unnecessary CBC columns but keep column 7 (malaria_exposure)
-cbc_data <- cbc_data[, -setdiff(1:26, 7)]
-
-# Step 3: Add Sample_ID as column
-deconv_data$Sample_ID <- rownames(deconv_data)
-cbc_data$Sample_ID <- rownames(cbc_data)
-
-# Step 4: Prepare CBC data — compute proportions
-cbc_data <- cbc_data %>%
-  mutate(
-    lymph_prop = LYMPHOCYTES / WBC,
-    mono_prop = MONOCYTES / WBC
-  )
-
-# Step 5: Prepare deconvolution data — compute lymphocyte and monocyte sums
-deconv_data <- deconv_data %>%
-  mutate(
-    lymph_total = T.cells.CD8 +
-                  T.cells.CD4.naive +
-                  T.cells.CD4.memory.resting +
-                  T.cells.CD4.memory.activated +
-                  T.cells.follicular.helper +
-                  T.cells.regulatory..Tregs. +
-                  T.cells.gamma.delta +
-                  B.cells.naive +
-                  B.cells.memory +
-                  Plasma.cells +
-                  NK.cells.resting +
-                  NK.cells.activated,
-    
-    mono_total = Monocytes
-  )
-
-# Step 6: Merge by Sample_ID
-merged_data <- inner_join(cbc_data, deconv_data, by = "Sample_ID")
-
-names(merged_data)[names(merged_data) == "malaria_exposure.x"] <- "malaria_exposure"
-
-# Step 7: Cross-platform comparison plots
-
-# Monocyte comparison: CBC vs Deconvolution
-# Separate plots per exposure group — different y-labels to prevent overlap
-p1 <- ggplot(merged_data, aes(x = mono_prop, y = mono_total, color = malaria_exposure)) +
-  geom_point() +
-  geom_smooth(method = "lm", se = FALSE) +
-  stat_cor(data = subset(merged_data, malaria_exposure == "High"), method = "spearman",
-           label.x = 0.01, label.y = max(merged_data$mono_total) * 0.95,
-           size = 4, color = "darkred", show.legend = FALSE) +
-  stat_cor(data = subset(merged_data, malaria_exposure == "Low"), method = "spearman",
-           label.x = 0.01, label.y = max(merged_data$mono_total) * 0.80,
-           size = 4, color = "darkcyan", show.legend = FALSE) +
-  labs(title = "Monocyte Proportions: CBC vs Deconvolution",
-       x = "Monocyte Proportion (CBC)",
-       y = "Monocyte Proportion (Deconvolution)") +
-  theme_minimal(base_size = 14)
-
-
-# Lymphocyte comparison: CBC vs Deconvolution
-p2 <- ggplot(merged_data, aes(x = lymph_prop, y = lymph_total, color = malaria_exposure)) +
-  geom_point() +
-  geom_smooth(method = "lm", se = FALSE) +
-  # Separate correlation labels with adjusted vertical positions
-  stat_cor(data = subset(merged_data, malaria_exposure == "High"), method = "spearman",
-           label.x = 0.01,
-           label.y = max(merged_data$lymph_total) * 0.95,
-           size = 4, color = "darkred", show.legend = FALSE) +
-  stat_cor(data = subset(merged_data, malaria_exposure == "Low"), method = "spearman",
-           label.x = 0.01,
-           label.y = max(merged_data$lymph_total) * 0.80,
-           size = 4, color = "darkcyan", show.legend = FALSE) +
-  labs(title = "Lymphocyte Proportions: CBC vs Deconvolution",
-       x = "Lymphocyte Proportion (CBC)",
-       y = "Lymphocyte Proportion (Deconvolution)") +
-  theme_minimal(base_size = 14)
-
-
-# Combine plots
-library(patchwork)
-combined_plot <- p1 / p2
-print(combined_plot)
-```
-
-
-```{r}
-# Spearman correlation for each malaria exposure group
-library(dplyr)
-
-names(merged_data)[names(merged_data) == "malaria_exposure.x"] <- "malaria_exposure"
-
-```
-
-
-```{r}
-# Get monocyte correlations by exposure group
-monocyte_corrs <- merged_data %>%
-  group_split(malaria_exposure) %>%
-  lapply(function(df) {
-    res <- cor.test(df$mono_prop, df$mono_total, method = "spearman")
-    data.frame(
-      malaria_exposure = unique(df$malaria_exposure),
-      correlation = res$estimate,
-      p_value = res$p.value
-    )
-  }) %>%
-  bind_rows()
-
-monocyte_corrs
-
-
-lymph_corrs <- merged_data %>%
-  group_split(malaria_exposure) %>%
-  lapply(function(df) {
-    res <- cor.test(df$lymph_prop, df$lymph_total, method = "spearman")
-    data.frame(
-      malaria_exposure = unique(df$malaria_exposure),
-      correlation = res$estimate,
-      p_value = res$p.value
-    )
-  }) %>%
-  bind_rows()
-
-lymph_corrs
-```
-
-
 # Pathway enrichment analysis using enrichR
 
-## 1. PanglaoDB
+# 1. PanglaoDB
 ```{r}
 # jpeg(filename = "panglao_DB.jpeg",
 #      units = "in", width = 12, height = 7, res = 600)
@@ -2829,145 +2563,6 @@ ggplot(data_combined, aes(x = log_p_value, y = Term, size = Gene_Count, color = 
 ```
 
 
-## 2. GO_Biological_Process_2023
-```{r}
-# jpeg(filename = "GO_Biological_Process_2023.jpeg",
-#      units = "in", width = 12, height = 7, res = 600) 
-
-# Export to PDF using Helvetica
-#pdf("functional_enrichment_barplot.pdf", width = 7.09, height = 6, family = "Helvetica")
-
-# 1. Enrichment analysis for upregulated genes
-#Upregulated_genes <- read.csv(file = "Upregulated_genes_salmonEdgeR.csv")
-
-#Perform enrichment analysis using GO_up
-# GO_up <- rba_enrichr(
-#    gene_list = Upregulated_genes$symbol,
-#    organism = "human",
-#    gene_set_library = "WikiPathway_2023_Human",
-#    regex_library_name = FALSE
-#  )
-
-#write.csv(GO_up, file="GO_BP_Enricher_Up.csv")
-
-# Load the enrichment results
-GO_up <- read.csv(file = "GO_BP_Enricher_Up.csv")
-
-# Filter significant terms
-significant_terms_up <- GO_up$Term[GO_up$P.value < 0.05]
-p_values_up <- GO_up$P.value[GO_up$P.value < 0.05]
-
-# Create a data frame for plotting
-data_up <- data.frame(Term = significant_terms_up, p_values = p_values_up)
-
-# Create a plot-ready column for upregulated processes
-data_up$neg_log_p_value <- -log10(data_up$p_values)
-
-# 2. Enrichment analysis for downregulated genes
-Downregulated_genes <- read.csv(file = "Downregulated_genes_salmonEdgeR.csv")
-
-#Perform enrichment analysis using PanglaoDB
-# GO_down <- rba_enrichr(
-#   gene_list = Downregulated_genes$symbol,
-#   organism = "human",
-#   gene_set_library = "GO_Biological_Process_2023",
-#   regex_library_name = FALSE
-# )
-
-#write.csv(GO_down, file="GO_BP_Enricher_Down.csv")
-
-# Load the enrichment results for downregulated genes
-GO_down <- read.csv(file = "GO_BP_Enricher_Down.csv")
-
-# Filter significant terms
-significant_terms_down <- GO_down$Term[GO_down$Adjusted.P.value < 0.05]
-p_values_down <- GO_down$Adjusted.P.value[GO_down$Adjusted.P.value < 0.05]
-
-# Create a data frame for plotting downregulated terms
-data_down <- data.frame(Term = significant_terms_down, p_values = p_values_down)
-
-# Create a plot-ready column for downregulated processes
-data_down$neg_log_p_value <- log10(data_down$p_values)  # Positive values to extend left
-
-# Create the combined plot with bars extending in opposite directions
-# Combine both datasets for plotting
-
-# Apply a floor limit for log-transformed p-values
-# Set a threshold for visualization, e.g., p-values below 1e-10 are capped
-# Combine and sanitize
-data_combined <- bind_rows(data_up, data_down)
-data_combined$neg_log_p_value <- as.numeric(data_combined$neg_log_p_value)
-
-# Plot
-combined_plot <- ggplot(data_combined, aes(x = reorder(Term, neg_log_p_value), y = neg_log_p_value)) +
-  geom_bar(stat = "identity", width = 0.6) +
-  scale_fill_manual(values = c("Upregulated" = "red", "Downregulated" = "steelblue")) +
-  labs(title = "Functional Enrichment Analysis", x = "", y = "-log10(p-value)") +
-  coord_flip() +
-  scale_y_continuous(breaks = seq(-15, 15, by = 2), limits = c(-15, 15)) +
-  theme_minimal(base_family = "Helvetica") +
-  theme(
-    axis.text.x = element_text(size = 12, face = "bold"),
-    axis.text.y = element_text(size = 10, face = "bold"),
-    axis.title = element_text(size = 14, face = "bold"),
-    plot.title = element_text(hjust = 0.5, face = "bold", size = 16),
-    legend.position = "none"
-  )
-
-# Show plot
-print(combined_plot)
-```
-
-
-
-
-## 3.Using msigdbr for Hypergeometric analysis
-```{r}
-
-library(msigdbr)
-library(clusterProfiler)
-library(dplyr)
-library(ggplot2)
-library(tidyr)
-
-# Load C7 (Immunologic Signatures) Gene Sets
-C5 <- msigdbr(species = "Homo sapiens", category = "C5") %>%
-  dplyr::select(gs_name, gene_symbol)
-
-# Load Significant Genes
-significant_genes <- read.csv("Upregulated_genes_salmonEdgeR.csv", row.names = 1)
-
-# Run enrichment analysis using enricher()
-upregulated_C5 <- enricher(gene = significant_genes$symbol, 
-                           TERM2GENE = C5)
-
-# Check results
-#head(upregulated_C5@result)
-
-# Process results
-enrichup_C5 <- upregulated_C5@result %>%
-  separate(BgRatio, into = c("size.term", "size.category"), sep = "/") %>%
-  separate(GeneRatio, into = c("size.overlap.term", "size.overlap.category"), sep = "/") %>%
-  mutate_at(vars("size.term", "size.category", 
-                 "size.overlap.term", "size.overlap.category"), as.numeric) %>%
-  mutate("k.K" = size.overlap.term / size.term)
-
-#View(enrichup_C7)
-
-#write.csv(enrichup_C5, file ="msigdb_C5.csv" )
-
-# Visualization
-enrichup_C5 %>%
-  filter(pvalue <= 0.05) %>%
-  mutate(Description = gsub("GSE*", " ", Description),
-         Description = gsub("_", " ", Description)) %>%
-  ggplot(aes(x = reorder(Description, k.K), y = k.K)) +
-  geom_col() +
-  theme_classic() +
-  coord_flip() +
-  labs(x = "Gene set", y = "Significant genes in set / Total genes in set (k/K)")
-```
-
 ## GSEA- msigdbr 
 
 #Use fgseaMultilevel
@@ -2981,21 +2576,21 @@ msigdbr_df <- msigdbr(species = "Homo sapiens", category = "C5")  # GO gene sets
 msigdbr_list <- split(x = msigdbr_df$gene_symbol, f = msigdbr_df$gs_name)
 
 # Load DESeq2 results (e.g., from salmon quantification)
-salmon_14536_genes <- read.csv("14576_salmon_genes_PFNR_biomart.csv")
+salmon_14576_genes <- read.csv("14576_salmon_genes_PFNR_biomart.csv")
 
 # Group by gene symbol and sum logFC (or use mean, depending on your preference)
-salmon_14536_genes_summarized <- salmon_14536_genes %>%
+salmon_14576_genes_summarized <- salmon_14576_genes %>%
   group_by(symbol) %>%
   #summarise(logFC = logFC[which.max(abs(logFC))]) %>%  
   summarise(logFC = sum(logFC)) %>% 
   ungroup()
 
 # Rank the genes by logFC (highest to lowest)
-salmon_14536_genes_ranked <- salmon_14536_genes_summarized %>%
+salmon_14576_genes_ranked <- salmon_14576_genes_summarized %>%
   arrange(desc(logFC))  # Ensure the genes are ranked by logFC, highest to lowest
 
 # Create the ranked list for fgsea
-ranked_genes <- deframe(salmon_14536_genes_ranked[, c("symbol", "logFC")])
+ranked_genes <- deframe(salmon_14576_genes_ranked[, c("symbol", "logFC")])
 
 # Set seed for reproducibility
 set.seed(12345)
@@ -3015,7 +2610,7 @@ print(fgsea_signif)
 
 ```{r}
 # Check duplicated symbols and their values
-duplicates <- salmon_14536_genes %>%
+duplicates <- salmon_14576_genes %>%
   group_by(symbol) %>%
   filter(n() > 1) %>%
   arrange(symbol)
@@ -3037,9 +2632,6 @@ fgsea_bp_df <- as.data.frame(fgsea_bp)
 fgsea_results_df <- fgsea_bp %>%
   as.data.frame() %>%
   mutate(leadingEdge = sapply(leadingEdge, function(x) paste(x, collapse = ", ")))
-
-# Save the results to CSV
-#write.csv(fgsea_results_df, file = "GSEA_high_malaria_pathways.csv", row.names = FALSE)
 ```
 
 #Top 10 GOBP by Normalized Enrichment Score (NES)
@@ -3055,11 +2647,6 @@ print(head(fgsea_results_sorted, 10))  # Top 10 enriched pathways
 
 
 ```{r}
-#jpeg(filename = "GSEA.jpeg",height = 6, width = 10, units = "in", res = 800)
-
-# Export as PDF using Helvetica
-pdf("GOBP_INTERLEUKINE_1_MEDIATED_SIGNALLING_PATHWAY.pdf", width = 10, height = 6, family = "Helvetica")
-
 gobp_plot <- plotEnrichment(msigdbr_list[["GOBP_INTERLEUKIN_1_MEDIATED_SIGNALING_PATHWAY"]], ranked_genes) +
   ggtitle("INTERLEUKIN_1_MEDIATED_SIGNALLING_PATHWAY") +
   theme_classic(base_family = "Helvetica") +
@@ -3075,11 +2662,6 @@ print(gobp_plot)
 ```
 
 ```{r}
-#jpeg(filename = "GSEA.jpeg",height = 6, width = 10, units = "in", res = 800)
-
-# Export as PDF using Helvetica
-pdf("GOBP_IMMUNOGLOBULIN_PRODUCTION.pdf", width = 10, height = 6, family = "Helvetica")
-
 gobp_plot <- plotEnrichment(msigdbr_list[["GOBP_IMMUNOGLOBULIN_PRODUCTION"]], ranked_genes) +
   ggtitle("IMMUNOGLOBULIN_PRODUCTION") +
   theme_classic(base_family = "Helvetica") +
@@ -3090,8 +2672,6 @@ gobp_plot <- plotEnrichment(msigdbr_list[["GOBP_IMMUNOGLOBULIN_PRODUCTION"]], ra
   )
 
 print(gobp_plot)
-
-#ggsave(filename= gobp_plot, width = 6, height = 4, dpi = 300)
 ```
 
 #Export all the GSEA of significant genes under GOBP
@@ -3111,20 +2691,12 @@ for (pathway in fgsea_signif$pathway) {
   p <- plotEnrichment(msigdbr_list[[pathway]], ranked_genes) +
     ggtitle(bquote(bold(.(str_remove(pathway, "^GOBP_"))))) +  # Remove "GOBP_" & make bold
     theme_classic() 
-  
-  # Save plot as PNG
-  #ggsave(filename = file.path(output_dir, paste0(str_remove(pathway, "^GOBP_"), ".png")), 
-         #plot = p, width = 6, height = 4, dpi = 300)
 }
 ```
 
 
 #Generate Enrichment plots (one fits all plot)
 ```{r}
-#jpeg(filename = "GSEA.jpeg",height = 30, width = 25, units = "in", res = 800)
-
-#View(fgsea_signif)
-
 library(fgsea)
 library(ggplot2)
 library(dplyr)
@@ -3154,14 +2726,11 @@ E <- ggplot(enrichment_data, aes(x = data_rank, y = data_ES)) +
     axis.text = element_text(size = 17),
     plot.title = element_text(face = "bold", size = 28)
   )
-#E
+E
 ```
 
 #Export plot of GSEA VOLCANO - Raw plot
 ```{r}
-# jpeg(filename = "GSEA_pathways.jpeg",
-#       units = "in", width = 13, height = 14, res = 600)
-
 # Filter to retain only GOBP pathways
 fgsea_bp <- fgsea_results[grepl("^GOBP", fgsea_results$pathway), ]
 
@@ -3196,125 +2765,13 @@ ggplot(fgsea_bp, aes(x = NES, y = -log10(padj))) +
     legend.text = element_text(size = 16, face = "bold"),  # Increase legend text size
     legend.position = "bottom"  # Move legend to the bottom
   )
-
-#•	Positive NES (right side, red) → Pathways enriched in high malaria exposure
-#	•	Negative NES (left side, blue) → Pathways enriched in low malaria exposure
-```
-
-#Currated volcano plot
-```{r}
-jpeg(filename = "GSEA_pathways.jpeg",
-      units = "in", width = 14, height = 17, res = 600)
-
-library(ggplot2)
-library(dplyr)
-library(stringr)
-library(ggrepel)
-
-
-
-# -------------------------------
-# 1. Exclude specific row indices
-# -------------------------------
-rows_to_exclude <- c(4002, 4674, 6195, 4003, 3993, 7196, 353, 1486, 1911, 212, 222,
-                     1580,3857,2170,3858, 7517,7462,7306,7269,6738,6222,5533,4907,
-                     4257,3624,3390,2468)
-
-fgsea_filtered <- fgsea_results[-rows_to_exclude, ]  # remove unwanted rows
-
-fgsea_filtered$pathway[fgsea_filtered$pathway == 
-  "GOBP_ANTIGEN_PROCESSING_AND_PRESENTATION_OF_EXOGENOUS_PEPTIDE_ANTIGEN_VIA_MHC_CLASS_II"] <- "GOBP_ANTIGEN_PROCESSING_PRESENTATION_VIA_MHC_CLASS_II"
-
-# -------------------------------
-# 2. Keep only GO Biological Process pathways
-# -------------------------------
-fgsea_bp <- fgsea_filtered[grepl("^GOBP", fgsea_filtered$pathway), ]
-
-# Remove "GOBP_" prefix for readability
-fgsea_bp$pathway <- str_remove(fgsea_bp$pathway, "^GOBP_")
-
-# -------------------------------
-# 3. Identify the top 4 pathways (lowest FDR)
-# -------------------------------
-top_4_pathways <- fgsea_bp %>%
-  arrange(padj) %>%
-  head(4)
-
-# -------------------------------
-# 4. Create the volcano-style GSEA plot
-# -------------------------------
-ggplot(fgsea_bp, aes(x = NES, y = -log10(padj))) +
-  geom_hline(yintercept = -log10(0.04), linetype = "dashed", color = "black") +  # Significance threshold line
-  geom_vline(xintercept = 0, linetype = "solid", color = "grey50") +             # NES = 0 center line
-  geom_point(aes(color = ifelse(padj < 0.04,
-                                ifelse(NES > 0, "Upregulated", "Downregulated"),
-                                "Non-significant")),
-             size = 4) +
-  geom_text_repel(data = top_4_pathways,
-                  aes(x = NES, y = -log10(padj), label = pathway),
-                  box.padding = 0.5, size = 8, max.overlaps = 10) +
-  theme_minimal(base_family = "Helvetica") +
-  labs(
-    title = "GSEA Pathway Analysis",
-    x = "Normalized Enrichment Score (NES)",
-    y = "-log10 Adjusted P-values",
-    color = "Pathway Status"
-  ) +
-  scale_color_manual(values = c(
-    "Non-significant" = "grey40",
-    "Upregulated"     = "darkred",
-    "Downregulated"   = "darkcyan"
-  )) +
-  theme(
-    plot.title = element_text(size = 19, face = "bold.italic"),
-    axis.title  = element_text(size = 20, face = "bold"),
-    axis.text   = element_text(size = 18, face = "bold"),
-    legend.title = element_text(size = 20, face = "bold"),
-    legend.text  = element_text(size = 19, face = "bold"),
-    legend.position = "bottom"
-  )
-
-# --------------------------------
-# Interpretation reminder:
-# • Positive NES (right side, red) → Pathways enriched in high malaria exposure
-# • Negative NES (left side, blue) → Pathways enriched in low malaria exposure
-# --------------------------------
-```
-
-
-```{r}
-low_malaria_pathways <- fgsea_bp %>% filter(NES < 0 & padj < 0.05)
-
-library(dplyr)
-
-# Convert list columns to character strings
-low_malaria_pathways_clean <- low_malaria_pathways %>% 
-  mutate(across(where(is.list), ~sapply(., toString)))
-
-# Now write to CSV
-# write.csv(low_malaria_pathways_clean, file = "GSEA_low_malaria_pathways_updated_updated.csv", row.names = FALSE)
-```
-
-
-
-```{r}
-high_malaria_pathways <- fgsea_bp %>% filter(NES > 0 & padj < 0.05)
-
-library(dplyr)
-
-# Convert list columns to character strings
-high_malaria_pathways_clean <- high_malaria_pathways %>% 
-  mutate(across(where(is.list), ~sapply(., toString)))
-
-# Now write to CSV
-# write.csv(high_malaria_pathways_clean, file = "GSEA_high_malaria_pathways_updated_updated.csv", row.names = FALSE)
 ```
 
 
 #GSEA organic Bubble plot 
 ```{r}
- jpeg(filename = "GSEA_bubblePlot.jpeg",
-      units = "in", width = 23, height = 30, res = 600)
+ #jpeg(filename = "GSEA_bubblePlot.jpeg",
+      #units = "in", width = 23, height = 30, res = 600)
 
 # Export to PDF
 #pdf("GSEA_GOBP_bubbleplot.pdf", width = 24, height = 24, family = "Helvetica")
@@ -3338,7 +2795,7 @@ fgsea_GOBP$pathway <- factor(fgsea_GOBP$pathway, levels = fgsea_GOBP$pathway[ord
 #pathway_colors <- ifelse(fgsea_GOBP$NES < 0, "red", "blue")
 
 # Plot
-ggplot(fgsea_GOBP, aes(x = NES, y = pathway, size = -log10(padj), color = NES)) +
+organic_bubble <- ggplot(fgsea_GOBP, aes(x = NES, y = pathway, size = -log10(padj), color = NES)) +
   geom_point() +
   scale_size_continuous(range = c(3, 10)) +
   scale_color_gradient2(low = "darkcyan", mid = "white", high = "darkred") +
@@ -3369,83 +2826,9 @@ ggplot(fgsea_GOBP, aes(x = NES, y = pathway, size = -log10(padj), color = NES)) 
            y = 1, yend = 1,
            arrow = arrow(length = unit(0.2, "inches")), color = "blue")
 
+#organic_bubble
 ```
 
-#Curated bubble plot
-```{r}
- jpeg(filename = "GSEA_bubblePlot.jpeg",
-      units = "in", width = 22, height = 21, res = 600)
-
-library(ggplot2)
-library(dplyr)
-library(stringr)
-library(readr)
-
-# -------------------------------
-# 1. Read curated pathway CSVs
-# -------------------------------
-high <- read.csv(file = "GSEA_high_malaria_pathways_updated.csv")
-low  <- read.csv(file = "GSEA_low_malaria_pathways_updated.csv")
-
-# -------------------------------
-# 2. Label and combine
-# -------------------------------
-high$group <- "High exposure"
-low$group  <- "Low exposure"
-
-fgsea_all <- bind_rows(high, low) %>%
-  mutate(pathway = str_remove(pathway, "^GOBP_"))
-
-# -------------------------------
-# 3. Select top 10 from each side (by absolute NES)
-# -------------------------------
-fgsea_top <- fgsea_all %>%
-  group_by(group) %>%
-  slice_max(order_by = abs(NES), n = 10, with_ties = FALSE) %>%
-  ungroup()
-
-# -------------------------------
-# 4. Order pathways so that low exposure are below high exposure
-# -------------------------------
-fgsea_top <- fgsea_top %>%
-  arrange(desc(NES))  # positive (high) first, then negative (low)
-fgsea_top$pathway <- factor(fgsea_top$pathway,
-                            levels = fgsea_top$pathway[order(fgsea_top$NES)])
-
-# -------------------------------
-# 5. Unified bubble plot
-# -------------------------------
-ggplot(fgsea_top, aes(x = NES, y = pathway, size = -log10(padj), color = NES)) +
-  geom_point() +
-  scale_size_continuous(range = c(3, 10)) +
-  scale_color_gradient2(low = "darkcyan", mid = "white", high = "darkred") +
-  theme_minimal(base_family = "Helvetica") +
-  labs(
-    title = "GSEA (High vs Low Malaria Exposure)",
-    subtitle = "Top 10 pathways enriched in each exposure group",
-    x = "Normalized Enrichment Score (NES)",
-    y = "",
-    size = "-log10(FDR-adjusted p-value)",
-    color = "NES"
-  ) +
-  theme(
-    plot.title = element_text(size = 24, face = "bold"),
-    plot.subtitle = element_text(size = 22),
-    axis.title = element_text(size = 22, face = "bold"),
-    axis.text.y = element_text(size = 22, face = "bold"),
-    legend.title = element_text(size = 22, face = "bold"),
-    legend.text = element_text(size = 19),
-    legend.position = "right"
-  ) +
-  annotate("text", x = max(fgsea_top$NES) + 0.2, y = length(fgsea_top$pathway),
-           label = "High Exposure", hjust = 1.3, size = 8, color = "red") +
-  annotate("text", x = min(fgsea_top$NES) - 0.2, y = 1,
-           label = "Low Exposure", hjust = -0.3, size = 8, color = "blue") +
-  annotate("segment", x = max(fgsea_top$NES) + 0.2, xend = max(fgsea_top$NES) + 0.9,y = length(fgsea_top$pathway), yend = length(fgsea_top$pathway),
-           arrow = arrow(length = unit(0.2, "inches")), color = "red") +
-  annotate("segment", x = min(fgsea_top$NES) - 0.2, xend = min(fgsea_top$NES) - 0.9,y = 1, yend = 1,
-           arrow = arrow(length = unit(0.2, "inches")), color = "blue")
-```
 
 
 
@@ -3477,15 +2860,13 @@ rownames(salmon_cpm_PBMCs_PFNR) <- as.character(rownames(salmon_cpm_PBMCs_PFNR))
 
 rownames(salmon_genes_PFNR_biomart) <- as.character(rownames(salmon_genes_PFNR_biomart))
 
-# Filter rows to retain only those present in 14536_salmon_genes_PFNR_biomart
+# Filter rows to retain only those present in 14576_salmon_genes_PFNR_biomart
 count_data <- salmon_cpm_PBMCs_PFNR[
   rownames(salmon_cpm_PBMCs_PFNR) %in% rownames(salmon_genes_PFNR_biomart), 
 ]
 
 # Check the dimensions of the filtered dataset
 dim(count_data)
-#View(count_data)
-#write.csv(count_data, "14536_Genes_cpm.csv")
 ```
 
 ```{r}
@@ -3563,12 +2944,12 @@ registerDoParallel(cl)
 #determine the soft-thresholding powers
 powers <- c(c(1:10), seq(from = 10, to = 50, by = 1))
 # 
-# SoftThreshold_Salmon_cpm <- pickSoftThreshold(expression,
-#                   powerVector = powers,
-#                   networkType = "signed",
-#                   corFnc = "bicor",
-#                   corOptions = list(maxPOutliers = 0.1),
-#                   verbose = 5)
+SoftThreshold_Salmon_cpm <- pickSoftThreshold(expression,
+                  powerVector = powers,
+                  networkType = "signed",
+                  corFnc = "bicor",
+                  corOptions = list(maxPOutliers = 0.1),
+                  verbose = 5)
 
 #save(SoftThreshold_Salmon_cpm, file = "SoftThreshold_Salmon_cpm.Rdata")
 ```
@@ -3624,21 +3005,21 @@ plt_combined_D0
 #Run WGCNA to detect modules
 soft_power = 9
 
-# blockwise_PFNR_power9 <- blockwiseModules(expression,
-#                  maxBlockSize = 15000,
-#                  TOMType = "signed",
-#                  corType = "bicor",
-#                  networkType = "signed",
-#                  maxPOutliers = 0.1,
-#                  minModuleSize = 20,
-#                  power = soft_power,
-#                  mergeCutHeight = 0.25,
-#                  deepSplit = 2,
-#                  numericLabels = FALSE,
-#                  saveTOMs = TRUE,
-#                  saveTOMFileBase = "blockwise_PFNR_power9",
-#                  randomSeed = 12345,
-#                  verbose = 5)
+blockwise_PFNR_power9 <- blockwiseModules(expression,
+                 maxBlockSize = 15000,
+                 TOMType = "signed",
+                 corType = "bicor",
+                 networkType = "signed",
+                 maxPOutliers = 0.1,
+                 minModuleSize = 20,
+                 power = soft_power,
+                 mergeCutHeight = 0.25,
+                 deepSplit = 2,
+                 numericLabels = FALSE,
+                 saveTOMs = TRUE,
+                 saveTOMFileBase = "blockwise_PFNR_power9",
+                 randomSeed = 12345,
+                 verbose = 5)
 
 #save(blockwise_PFNR_power9, file = "blockwise_PFNR_power9.Rdata")
  
@@ -3712,12 +3093,6 @@ ggplot(geneModuleSizes, aes(reorder(module_recoded_GM, module_size), module_size
 ```
 
 ```{r}
-# jpeg(filename = "moduledendograms.jpeg",
-# units = "in",width = 10,height = 7,res = 600)
-
-# Save dendrogram with module colors to PDF using Helvetica
-#pdf("dendrogram_module_colors.pdf", width = 10, height = 7, family = "Helvetica")
-
 WGCNA::plotDendroAndColors(
   blockwise_PFNR_power9$dendrograms[[1]],
   blockwise_PFNR_power9$colors[blockwise_PFNR_power9$blockGenes[[1]]],
@@ -3755,11 +3130,6 @@ module_mapping <- setNames(paste0("GM", seq_along(modules_df)), modules_df)
 # Rename columns in MEs using GM labels
 module_eigengenes <- blockwise_PFNR_power9$MEs
 names(module_eigengenes) <- module_mapping[modules_df]
-
-# View new dataset
-#print(head(module_eigengenes))
-
-#View(module_eigengenes)
 ```
 
 ```{r}
@@ -3788,11 +3158,6 @@ module_eigengenes <- module_eigengenes %>%  column_to_rownames(var= "sample_ID")
 
 #Hierarchical Clustering of Modules 
 ```{r}
-#jpeg(filename = "hierachical_clustring.jpeg",height = 8, width = 10, units = "in", res = 600)
-
-# Save eigengene dendrogram to PDF using Helvetica
-#pdf("eigengene_dendrogram.pdf", width = 10, height = 8, family = "Helvetica")
-
 # Create a mapping from module colors to GM labels
 module_label_mapping <- setNames(geneModuleSizes$module_recoded_GM, geneModuleSizes$module)
 
@@ -3810,8 +3175,6 @@ plot(eigengene_hclust, main = "",
 ```
 
 ```{r}
-#jpeg(filename = "corplot.jpeg",height = 15, width = 12, units = "in", res = 600)
-
 # Save CorLevelPlot to PDF using Helvetica
 pdf("module_malaria_correlation.pdf", width = 12, height = 15, family = "Helvetica")
 
@@ -3905,13 +3268,6 @@ head(output_df)
 
 ## Module Trait relationship-linear regression analysis
 ```{r}
-#jpeg(filename = "lm.jpeg",height = 13, width = 10, units = "in", res = 600)
-
-  # Save to PDF using Helvetica
-pdf("module_coefficients_CI.pdf", width = 10, height = 13, family = "Helvetica")
-
-library(dplyr)
-
 # Ensure malaria_exposure is a factor with the correct levels
 module_eigengenes$malaria_exposure <- factor(module_eigengenes$malaria_exposure,
                                              levels = c("Low", "High"))
@@ -4045,9 +3401,6 @@ module_genesData <- module_genesData %>%
 
 # Filter for the specific gene module (e.g., GM20)
 GM17 <- module_genesData %>% dplyr::filter(module_recoded_GM == "GM17")
-
-# Save to CSV
-#write.csv(GM17, file = "GM17.csv", row.names = FALSE)
 ```
 
 
@@ -4087,9 +3440,9 @@ GM17$Genename <- mapIds(org.Hs.eg.db,
 
 ```{r, warning=FALSE}
 # Load the necessary libraries
-salmon_genes_PFNR_biomart <- read.csv(file = "14536_salmon_genes_PFNR_biomart.csv", row.names = 1)
+salmon_genes_PFNR_biomart <- read.csv(file = "14576_salmon_genes_PFNR_biomart.csv", row.names = 1)
 
-salmon_cpm_PBMCs_PFNR <- read.csv(file = "salmon_cpm_PBMCs_PFNR_14536.csv", row.names = 1)
+salmon_cpm_PBMCs_PFNR <- read.csv(file = "salmon_cpm_PBMCs_PFNR_14576.csv", row.names = 1)
 
 
 # Ensure row names are characters
@@ -4097,16 +3450,10 @@ rownames(salmon_cpm_PBMCs_PFNR) <- as.character(rownames(salmon_cpm_PBMCs_PFNR))
 
 rownames(salmon_genes_PFNR_biomart) <- as.character(rownames(salmon_genes_PFNR_biomart))
 
-# Filter rows to retain only those present in 14536_salmon_genes_PFNR_biomart
+# Filter rows to retain only those present in 14576_salmon_genes_PFNR_biomart
 count_data <- salmon_cpm_PBMCs_PFNR[
   rownames(salmon_cpm_PBMCs_PFNR) %in% rownames(salmon_genes_PFNR_biomart), 
 ]
-
-# Check the dimensions of the filtered dataset
-dim(count_data)
-#View(count_data)
-#write.csv(count_data, "14536_Genes_cpm.csv")
-
 
 # Step 1: Log-transform the data if necessary and add 1 to avoid
 #issues with negative or zero values
@@ -4151,10 +3498,6 @@ module_malariaExposure_cor <- module_malariaExposure_cor %>% rownames_to_column(
 
 
 ```{r}
-#To delete
-
-library(dplyr)
-
 rownames(module_malariaExposure_cor) <- gsub("^ME", "", rownames(module_malariaExposure_cor)) 
 
 # Detected modules using WGCNA:
@@ -4197,7 +3540,7 @@ head(scaled_intramodular_connectivity)
 ```
 
 ```{r}
-dim(scaled_intramodular_connectivity)  # Should return (14536, X)
+dim(scaled_intramodular_connectivity)  # Should return (14576, X)
 dim(module_malariaExposure_cor)  
 ```
 
@@ -4218,8 +3561,6 @@ scaled_intramodular_connectivity <- scaled_intramodular_connectivity %>% column_
 
 
 ```{r}
-# scaled_intramodular_connectivity <- scaled_intramodular_connectivity %>% dplyr::rename(Ensembl_id = Gene_ID)
-
 # Ensure Ensembl IDs are a separate column
 scaled_intramodular_connectivity <- scaled_intramodular_connectivity %>%
   mutate(Ensembl_id = rownames(scaled_intramodular_connectivity))
@@ -4247,8 +3588,6 @@ scaled_intramodular_connectivity$Genename <- mapIds(org.Hs.eg.db,
                                                     column = "GENENAME",
                                                     keytype = "ENSEMBL",
                                                     multiVals = "first")
-# Save the updated dataset
-# write.csv(scaled_intramodular_connectivity, file = "scaled_intramodular_connectivity_annotated.csv", row.names = FALSE)
 
 # View the first few rows
 head(scaled_intramodular_connectivity)
@@ -4261,9 +3600,6 @@ scaled_intramodular_connectivity <- scaled_intramodular_connectivity %>% dplyr::
 
 scaled_intramodular_connectivity <- scaled_intramodular_connectivity %>% 
   dplyr::mutate(GSmalaria_exposures_abs = abs(Gene_trait_correlation))
-
-#write.csv(scaled_intramodular_connectivity, file = "scaled_intramodular_connectivity.csv" )
-
 ```
 
 
@@ -4426,14 +3762,6 @@ stat_test_filtered <- stat_test_filtered %>%
 
 
 ```{r, fig.width=15}
-#jpeg(filename = "Cytoscape_19_Genes.jpeg",height = 13, width = 20, units = "in", res = 600)
-
-# Save to PDF using Helvetica
-#pdf("Gene_Boxplot_with_Significance.pdf", width = 20, height = 13, family = "Helvetica")
-
-library(ggplot2)
-library(ggpubr)
-
 # Base plot
 A <- ggplot(combined_data, aes(x = malaria_exposure, y = Expression, fill = malaria_exposure)) +
   geom_boxplot(alpha = 1, outlier.shape = NA) +
@@ -4515,18 +3843,12 @@ na_percentage <- colSums(is.na(expression_table)) / nrow(expression_table) * 100
 #print(na_percentage)
 # Filter out columns with more than 80% NAs
 expression_table_cleaned <-expression_table[, na_percentage < 50]
-
-#View(expression_table_cleaned)
 ```
 
 # Cytokine sensitivity analysis (Imputations)
 
 #Zero imputation method
 ```{r}
-##Replace NAs with O using dplyr
-
-library(tidyr)
-
 expression_table_zeroImputed <- expression_table_cleaned %>%
   mutate(across(everything(), ~replace_na(., 0)))
 
@@ -4634,23 +3956,13 @@ MCP_1= impute_LOD(MCP_1, LOD["MCP_1"]),
 MIF = impute_LOD(MIF , LOD["MIF "]),
 MIP_3ALPHA= impute_LOD(MIP_3ALPHA, LOD["MIP_3ALPHA"]),
 CXCL11= impute_LOD(CXCL11, LOD["CXCL11"]),
-#TRAIL= impute_LOD(TRAIL, LOD["TRAIL"]),
-#FRACTALKINE= impute_LOD(FRACTALKINE, LOD["FRACTALKINE"]),
 GRO_ALPHA = impute_LOD(GRO_ALPHA , LOD["GRO_ALPHA "]),
-#IL_1ALPHA= impute_LOD(IL_1ALPHA, LOD["IL_1ALPHA"]),
 MMP_1= impute_LOD(MMP_1, LOD["MMP_1"]),
 IL_15= impute_LOD(IL_15, LOD["IL_15"]),
 IL_18= impute_LOD(IL_18, LOD["IL_18"]),
 IL_16= impute_LOD(IL_16, LOD["IL_16"]),
-#MCP_3= impute_LOD(MCP_3, LOD["MCP_3"]),
-#CXCL9= impute_LOD(CXCL9, LOD["CXCL9"]),
-#IL_3= impute_LOD(IL_3, LOD["IL_3"]),
-#IL_21= impute_LOD(IL_21, LOD["IL_21"]),
-#CD40L= impute_LOD(CD40L, LOD["CD40L"]),
 VEGF_A= impute_LOD(VEGF_A, LOD["VEGF_A"]),
 TSLP= impute_LOD(TSLP, LOD["TSLP"]),
-#IL_20= impute_LOD(IL_20, LOD["IL_20"]),
-#IL_22= impute_LOD(IL_22, LOD["IL_22"]),
 CXCL5= impute_LOD(CXCL5, LOD["CXCL5"]),
 CD30= impute_LOD(CD30, LOD["CD30"]),
 TNF_RII= impute_LOD(TNF_RII, LOD["TNF_RII"]),
@@ -4848,12 +4160,6 @@ pca_result <- prcomp(combined_data_clean, scale. = TRUE)
 
 
 ```{r}
-# jpeg(filename = "imputation.jpeg",
-#      units = "in", width = 10, height = 8, res = 600)
-
-# Save to PDF
-#pdf("PCA_Imputation_Comparison.pdf", width = 10, height = 8, family = "Helvetica")
-
 # Define group labels (must match order in combined_data_clean)
 group_labels <- c(
   rep("LOD/2 Imputed", nrow(preprocessed_data)),
@@ -4887,12 +4193,6 @@ fviz_pca_ind(
 #2. Sensitivity analysis- Correlation analysis
 
 ```{r}
-# jpeg(filename = "imputation.jpeg",
-#      units = "in", width = 10, height = 8, res = 600)
-
-# Save to PDF using Helvetica
-#pdf("Correlation_Imputation_Methods.pdf", width = 10, height = 8, family = "Helvetica")
-
 # ----------------------------------------
 # Step 1: Convert to numeric & scale each dataset
 # ----------------------------------------
@@ -4960,17 +4260,6 @@ print(round(correlation_matrix, 3))
 #3. Sensitivity analysis- Heatmap
 
 ```{r}
-
-# jpeg(filename = "Imputation_Heatmap.jpeg",
-#      units = "in", width = 9, height = 12, res = 600)
-
-# Save to PDF with Helvetica
-#pdf("Imputation_Heatmap.pdf", width = 9, height = 12, family = "Helvetica")
-
-library(circlize)
-library(ComplexHeatmap)
-library(grid)
-
 # -------------------------------
 # Step 1: Normalize (scale rows)
 # -------------------------------
@@ -5021,16 +4310,9 @@ Heatmap(normalized_data,
 
 #Plot scaled data incorporating malaria exposure levels- primary Dataset
 ```{r}
-# jpeg(filename = "log10.jpeg",
-#       units = "in",width = 15,height = 7,res = 600)
-
 PFNR_Luminex <- read.csv(file = "PFNR_Luminex_preprocessed.csv", row.names = 1)
 
 PFNR_Luminex <- PFNR_Luminex[-c(1,2,3,6,7)]
-
-#PFNR_cytokines <- PFNR_Luminex[-c(18,30),]
-
-#View(PFNR_Luminex)
 ```
 
 
@@ -5067,12 +4349,6 @@ colnames(PFNR_Luminex) <- final_names
 
 
 ```{r}
-# jpeg(filename = "distribution.jpeg",
-#       units = "in",width = 15,height = 7,res = 600)
-
-# Save to PDF using Helvetica
-#pdf("Cytokine_Boxplot.pdf", width = 15, height = 7, family = "Helvetica")
-
 #Melt the transposed data frame
 data_melt <- melt(
   PFNR_Luminex,
@@ -5127,15 +4403,10 @@ cytokine_data_log <- log2(expression[, -c(1, 2)] + 0.1)
 
 # Scale (center and standardize) the log-transformed cytokine data
 cytokine_data_scaled <- scale(cytokine_data_log, center = TRUE, scale = TRUE)
-
-#View(cytokine_data_scaled)
 ```
 
 
 ```{r}
- jpeg(filename = "heatmap_Cytokines.jpeg",
-       units = "in",width = 15,height = 14,res = 600)
-
 # First, make sure your exposure groups match the sample order
 exposure_vector <- expression$malaria_exposure
 
@@ -5182,13 +4453,6 @@ Heatmap(t(cytokine_data_scaled),
 
 #Global cytokine analysis
 ```{r}
- # jpeg(filename = "heatmap_Cytokines_4 sites.jpeg",
- #       units = "in",width = 15,height = 14,res = 600)
-
-library(ComplexHeatmap)
-library(circlize)
-library(grid)
-
 # ---- 1) Site order and colors ----
 site_levels <- c("Nairobi", "Ngerenya", "Ahero", "Junju")
 site_colors <- c(
@@ -5301,11 +4565,8 @@ p_pca <- ggplot(pca_df, aes(PC1, PC2, color = Site)) +
 p_pca
 ```
 
-
+#Boxplots for 34 cytokines across 4 sites (paginated)
 ```{r}
- # jpeg(filename = "heatmap_Cytokines_4 sites_boxplots.jpeg",
- #       units = "in",width = 20,height = 14,res = 600)
-
 # ---- Boxplots for 34 cytokines across 4 sites (paginated) ----
 library(dplyr)
 library(tidyr)
@@ -5369,7 +4630,7 @@ pdf("Cytokines_Boxplots_by_Site.pdf", width = 10, height = 10)  # adjust size as
 for (pg in seq_len(n_pages)) {
   print(p_box + facet_wrap_paginate(~ Cytokine, ncol = n_col, nrow = n_row, page = pg))
 }
-dev.off()
+
 ```
 
 
@@ -5414,7 +4675,7 @@ pvalue <- numeric(nrow(expression_t))
 ```
 
 
-```{r, message=FALSE}
+```{r, message=FALSE, warning=FALSE}
 # Perform normality test and appropriate statistical test for each marker
 for (i in 1:nrow(expression_t)) {
   low_exposure_values <- expression_t[i, index.low_exposure]
@@ -5449,9 +4710,6 @@ results_df <- data.frame(Marker = marker.names,
                           WilcoxonStatistic = wilcox_stats,
                           TStatistic = t_stats,
                           PValue = pvalue)
-                          
-# View the data
-#View(results_df)
 ```
 
 
@@ -5465,15 +4723,12 @@ best_marker_by_p <- top_pvalues$Marker[which.min(top_pvalues$PValue)]
 # For Wilcoxon test statistics (ignoring NA for t-test)
 top_statistics <- results_df[order(abs(results_df$WilcoxonStatistic), na.last = TRUE), ][1:34, ]
 best_marker_by_stat <- top_statistics$Marker[which.min(abs(na.omit(top_statistics$WilcoxonStatistic)))]
-
-# Print top markers
-#print(top_pvalues)
-#print(top_statistics)
 ```
 
 
 #Significant P values for low and high malaria exposure
 ```{r}
+
 # Extracting significant p-values before adjustment
 significant_indices <- which(results_df$PValue < 0.05)
 significant_indices
@@ -5483,7 +4738,7 @@ significant_markers
 ```
 
 ```{r}
-# Apply q-value method to adjust p-values
+#Apply q-value method to adjust p-values
 qobj <- qvalue(results_df$PValue)
 results_df$QValue <- qobj$qvalues
 
@@ -5494,11 +4749,10 @@ qvalue_significant_markers <- results_df$Marker[qvalue_significant_indices]
 qvalue_significant_markers
 ```
 
+
 #Volcano plot
 ```{r}
 de <- data.frame(log2FoldChange,results_df$QValue)
-
-#View(de)
 
 de_with_cytokine <- rownames_to_column(de, var = "cytokine")
 
@@ -5555,8 +4809,6 @@ p3
 
 Final plot
 ```{r}
-jpeg(filename = "volc.jpeg",units = "in",width = 14,height = 14,res = 300)
-
 # Step 7: Add cytokine labels using ggrepel
 library(ggrepel)
 
@@ -5585,10 +4837,6 @@ print(final_plot)
 
 ## Correlation matrix of cytokines
 ```{r}
-
-jpeg(filename = "corrplot.jpeg",
-      units = "in",width = 20,height = 20,res = 400)
-
 #Load data
 PFNR_Luminex_data <- read.csv(file = "PFNR_Luminex_preprocessed.csv", row.names = 1)
 
@@ -5660,7 +4908,10 @@ compute_dynamic_correlation <- function(data) {
 
 # Compute the correlation matrix dynamically
 cor_matrix <- compute_dynamic_correlation(cytokine_data_scaled)
+```
 
+
+```{r, warning=FALSE}
 # Plot the correlation matrix
 library(corrplot)
 
@@ -5677,15 +4928,10 @@ corrplot(
   mar = c(0, 0, 3, 0),
   col = colorRampPalette(c("blue", "white", "red"))(200)
 )
-
-
 ```
 
 ## Boxplots comparisons of all cytokines between groups
 ```{r, fig.width=14}
-# jpeg(filename = "boxplots.jpeg",
-#       units = "in",width = 16,height = 12,res = 600)
-
 # Load necessary libraries
 library(tidyr)
 library(ggplot2)
@@ -5693,9 +4939,7 @@ library(ggpubr)
 library(dplyr)
 
 
-# Select relevant columns for expression data
-expression <- PFNR_Luminex
-
+expression <- PFNR_Luminex[-c(1)]
 
 #View(expression)
 # Remove specific rows
@@ -5715,7 +4959,7 @@ cytokine_data_long <- expression %>%
 
 
 ```{r, fig.width=14}
-# Load necessary packages
+#Load necessary packages
 library(qvalue)
 library(dplyr)
 library(ggplot2)
@@ -5739,7 +4983,7 @@ test_results <- cytokine_data_long %>%
 
 # Step 2: Apply Q-value correction
 if (sum(!is.na(test_results$p_value)) > 1) {  # Ensure there are at least two p-values for q-value calculation
-  test_results$q_value <- qvalue(test_results$p_value)$qvalues
+  test_results$q_value <- qvalue(test_results$p_value, pi0 = 0.3)$qvalues
 } else {
   test_results$q_value <- NA_real_  # If only one p-value, q-value cannot be computed
 }
@@ -5804,14 +5048,11 @@ print(plot)
 ```
 
 ```{r}
-# jpeg(filename = "boxplots_all cytokines.jpeg",
-#       units = "in",width = 16,height = 12,res = 600)
-
 # Merge test_results with the original data to include malaria_exposure
 test_results <- merge(test_results, cytokine_data_long[, c("Cytokine", "malaria_exposure")], by = "Cytokine")
 
 # Create the plot
-plot + 
+plot +
   stat_pvalue_manual(
     data = test_results,
     label = "p = {sprintf('%.2f', q_value)}",   # Format p-value to 3 decimal places
@@ -5830,13 +5071,13 @@ plot +
 ## Effect Size Calculation-Hedges'G
 
 ```{r}
+
+PFNR_Luminex <- read.csv(file = "PFNR_Luminex_preprocessed.csv", row.names = 1)
+
+PFNR_Luminex <- PFNR_Luminex[-c(1,2,3,4,6,7)]
+
 # Remove certain columns (adjust as needed)
 expression <- PFNR_Luminex
-
-# Remove specific rows (adjust as needed)
-#cytokine_data <- expression[-c(18, 30),]
-
-#View(cytokine_data)
 
 # Pivot data to long format
 cytokine_data_long <- expression %>%
@@ -5863,19 +5104,10 @@ effect_size_hedges <- cytokine_data_long %>%
   distinct(Cytokine) %>%
   pull(Cytokine) %>%
   map_df(effect_size)
-
-# jpeg(filename = "hedges.jpeg",
-#       units = "in",width = 28,height = 10,res = 600)
 ```
 
 
-```{r, fig.height=17, message=FALSE}
-
- jpeg(filename = "Hedges.jpeg",
-       units = "in",width = 27,height = 34,res = 600)
-
-library(ggplot2)
-library(grid)
+```{r, fig.height=17, message=FALSE, warning=FALSE}
 
 ggplot(effect_size_hedges, aes(y = reorder(Cytokine, hedges_g), x = hedges_g, fill = hedges_g)) +
   geom_bar(stat = "identity") +
@@ -5957,8 +5189,6 @@ PFNR_Luminex <- read.csv(file = "PFNR_Luminex_preprocessed.csv", row.names = 1)
 cytokine_data <- PFNR_Luminex[-c(1,2,3,4,6,7)]
 #View(cytokine_data)
 
-#cytokine_data <-cytokine_data[-c(18,30),]
-
 library(rstatix)
 library(dplyr)
 
@@ -6012,9 +5242,6 @@ A
 
 ```{r}
 
-# jpeg(filename = "cytokine.jpeg",
-#       units = "in",width = 6,height = 10,res = 600)
-
 B <- cytokine_data %>%
  t_test(	
 MCP_2~ malaria_exposure, paired = F) %>% adjust_pvalue(method = "bonferroni") %>% add_significance("p.adj")
@@ -6054,9 +5281,6 @@ significant_cytokines <- log2(expression_1 + 0.1)
 
 
 ```{r}
-# jpeg(filename = "PCA.jpeg",
-#       units = "in",width = 14,height = 12,res = 600)
-
 pca <- prcomp(significant_cytokines, center = TRUE, scale. = TRUE)
 
 summary(pca)
@@ -6107,11 +5331,6 @@ theme(
 #Biplot of individuals and variables
 
 ```{r}
-# jpeg(filename = "Biplot.jpeg",
-#       units = "in",width = 9,height = 8,res = 600)
-
-library(factoextra)
-
 fviz_pca_biplot(pca, 
                  repel = TRUE,
                  geom.ind = "point", 
@@ -6157,12 +5376,6 @@ cytokine_data_log <- (expression + 0.1)
 
 
 ```{r}
-# Ensure the first column is Schizont_IgG and the rest are cytokines
-
-# Load necessary library
-library(Hmisc)
-library(gt)
-
 # Compute the correlation matrix with p-values
 cor_results <- Hmisc::rcorr(as.matrix(cytokine_data_log),type = "spearman")
 
@@ -6201,17 +5414,10 @@ styled_table <- correlation_table %>%
 
 # Export the styled table as an HTML file
 gtsave(styled_table, "Significant_Correlations__Wide_Styled.docx")
-
-# Optionally, export to a CSV file
-#write.csv(correlation_table, "Schizont_Cytokine_Correlation.csv", row.names = FALSE)
 ```
 
 
 ```{r}
-
-# jpeg(filename = "corrplot.jpeg",
-#       units = "in",width = 6,height = 10,res = 600)
-
 # Ensure cytokine_data_scaled is a data frame
 cytokine_data <- as.data.frame(cytokine_data_log)
 
@@ -6636,14 +5842,6 @@ plot_correlation_heatmap <- function(data_list, export_csv = TRUE, out_prefix = 
 
 
 ```{r, message=FALSE, fig.width=14}
- # jpeg(filename = "gene_cytokine_correlation.jpeg",
- #       units = "in",width = 17,height = 8,res = 600)
-
-# Load libraries
-library(gridExtra)
-library(grid)
-library(pheatmap)
-library(RColorBrewer)
 
 # Generate plots (and tables)
 P1 <- plot_correlation_heatmap(res_high)
@@ -6657,25 +5855,3 @@ grob2 <- P2$plot$gtable
 grid.arrange(grob1, grob2, ncol = 1)
 
 ```
-
-```{r}
-jpeg("gene_cytokine_correlation.jpeg", units = "in", width = 17, height = 8, res = 600)
-grid.arrange(grob1, grob2, ncol = 1)
-dev.off()
-
-```
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
